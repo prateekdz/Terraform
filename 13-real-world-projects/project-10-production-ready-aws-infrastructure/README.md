@@ -25,10 +25,12 @@ The ALB redirects HTTP to HTTPS and requires an existing ACM certificate in the
 same region. The demo app uses HTTP from the ALB to targets inside the VPC.
 `main.tf` creates VPC/subnets/routes, security groups, ALB/listeners, launch
 template/ASG, RDS and a log group. RDS password input uses Terraform ephemeral
-values and the AWS provider's write-only password argument. `variables.tf`
-defines certificate/password/backups/deletion inputs. The RDS subnet group uses
-dedicated private subnets whose route table has no default route; application
-subnets use the optional NAT for outbound package updates.
+values and the AWS provider's write-only password argument. The certificate
+and database lifecycle inputs are declared in `main.tf` alongside their
+references; `variables.tf` contains region, project, password, and NAT inputs.
+The RDS subnet group uses dedicated private subnets whose route table has no
+default route; application subnets use the optional NAT for outbound package
+updates.
 
 ## Prerequisites
 

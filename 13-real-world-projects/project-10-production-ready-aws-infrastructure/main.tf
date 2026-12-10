@@ -3,6 +3,38 @@ data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
+variable "acm_certificate_arn" {
+  description = "ARN of an ACM certificate in this AWS region for the ALB DNS name."
+  type        = string
+}
+
+variable "db_password_version" {
+  description = "Increment to rotate the write-only database password."
+  type        = number
+  default     = 1
+}
+
+variable "db_multi_az" {
+  type    = bool
+  default = true
+}
+
+variable "db_backup_retention_period" {
+  type    = number
+  default = 7
+}
+
+variable "db_deletion_protection" {
+  type    = bool
+  default = true
+}
+
+variable "db_final_snapshot_identifier" {
+  description = "Unique identifier to use for the final RDS snapshot during teardown."
+  type        = string
+  default     = "production-platform-final-snapshot"
+}
+
 resource "aws_vpc" "this" {
   cidr_block           = "10.70.0.0/16"
   enable_dns_support   = true
@@ -16,11 +48,10 @@ resource "aws_subnet" "public" {
   availability_zone = data.aws_availability_zones.available.names[count.index]
 }
 resource "aws_subnet" "db_private" {
-  count                   = 2
-  vpc_id                  = aws_vpc.this.id
-  cidr_block              = cidrsubnet(aws_vpc.this.cidr_block, 8, count.index + 20)
-  availability_zone       = data.aws_availability_zones.available.names[count.index]
-  map_public_ip_on_launch = true
+  count             = 2
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = cidrsubnet(aws_vpc.this.cidr_block, 8, count.index + 20)
+  availability_zone = data.aws_availability_zones.available.names[count.index]
 }
 resource "aws_subnet" "private" {
   count             = 2
