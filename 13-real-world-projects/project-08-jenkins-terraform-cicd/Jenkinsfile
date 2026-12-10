@@ -1,0 +1,34 @@
+pipeline {
+  agent any
+  options {
+    disableConcurrentBuilds()
+  }
+  environment {
+    TF_IN_AUTOMATION = '1'
+  }
+  stages {
+    stage('Fmt') { steps { sh 'terraform fmt -check -recursive' } }
+    stage('Init') { steps { sh 'terraform init -input=false -backend=false' } }
+    stage('Validate') { steps { sh 'terraform validate' } }
+    stage('Plan') {
+      when { branch 'main' }
+      steps {
+        sh 'terraform init -input=false -reconfigure'
+        sh 'terraform plan -input=false -lock-timeout=5m -out=tfplan'
+      }
+    }
+    stage('Approval') {
+      when { branch 'main' }
+      steps {
+        input message: 'Review the plan artifact and approve this trusted main-branch deployment?', ok: 'Apply', submitter: 'Terraform-Approvers'
+      }
+    }
+    stage('Apply') {
+      when { branch 'main' }
+      steps {
+        sh 'terraform apply -input=false -lock-timeout=5m tfplan'
+      }
+    }
+  }
+  post { always { sh 'rm -f tfplan' } }
+}

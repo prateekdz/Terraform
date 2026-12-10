@@ -1,0 +1,7 @@
+aws_region = "us-east-1"
+project_name = "three-tier"
+db_username = "appadmin"
+db_instance_class = "db.t4g.micro"
+
+# Supply db_password at runtime with TF_VAR_db_password; it is an ephemeral
+# input used only by the provider's write-only password argument.

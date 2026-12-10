@@ -1,0 +1,39 @@
+# Terraform working data and state can contain secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+crash.log
+crash.*.log
+
+# Local variable files; keep sanitized examples.
+*.tfvars
+!*.tfvars.example
+*.auto.tfvars
+*.auto.tfvars.json
+
+# Terraform overrides are for local testing only.
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Credentials, environment files, and editor/OS noise.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.tfbackend
+.terraformrc
+terraform.rc
+.aws/
+.azure/
+.config/gcloud/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
